@@ -2,7 +2,7 @@
 clear all; close all; clc;
 addpath("src/")
 %%
-full_data=load("GL_example/GL_Q_white_30000_2 .mat") %this is time resolved uniformly sample data
+full_data=load("GL_example/GL_Q_white_30000_2.mat") %this is time resolved uniformly sample data
 dt=1/full_data.fs % time step within snapshot pairs 
 % replicate pairwise data from time resolved data
 tau_min=10; % min snapshots between pairs
@@ -39,24 +39,27 @@ window1=nfft;
 m(1).f=fftshift(f);
 m(1).L=fftshift(L,1);
 m(1).P=fftshift(P,1);
+m(1).dispname="Actual"
 
 %% m(2) is Q_r
 [L,P,f,Lc] = spod(QR(:,1:Nspod).',window1,[],floor(nfft*pOvl),dt,opts);
 m(2).f=fftshift(f);
 m(2).L=fftshift(L,1);
 m(2).P=fftshift(P,1);
-
+m(2).dispname="Pairwise - Combined"
 %% m(3) is Q_A
 [L,P,f,Lc] = spod(QA(:,1:Nspod).',window1,[],floor(nfft*pOvl),dt,opts);
 m(3).f=fftshift(f);
 m(3).L=fftshift(L,1);
 m(3).P=fftshift(P,1);
+m(3).dispname="Pairwise - Forward"
 % 
 %% m(4) is Q_B
 [L,P,f,Lc] = spod(QB(:,1:Nspod).',window1,[],floor(nfft*pOvl),dt,opts);
 m(4).f=fftshift(f);
 m(4).L=fftshift(L,1);
 m(4).P=fftshift(P,1);
+m(4).dispname="Pairwise - Backward"
 
 %% plotting
 mode_plot=[1,3]
@@ -64,7 +67,7 @@ mode_plot=[1,3]
 for ii=mode_plot
     figure
     for jj=1:3
-        plot(m(jj).f.*2*pi, abs(m(jj).L(:,ii)), 'DisplayName', sprintf('Mode %d - %d', ii, jj));
+        plot(m(jj).f.*2*pi, abs(m(jj).L(:,ii)), 'DisplayName', m(jj).dispname);
         hold on;
     end
     set(gca,'YScale','log')
